@@ -2,7 +2,8 @@
 
 [![Node.js CI](https://github.com/mvanderkamp/westures-core/actions/workflows/node.js.yml/badge.svg)](https://github.com/mvanderkamp/westures-core/actions/workflows/node.js.yml)
 [![Coverage Status](https://coveralls.io/repos/github/mvanderkamp/westures-core/badge.svg?branch=main)](https://coveralls.io/github/mvanderkamp/westures-core?branch=main)
-[![Maintainability](https://api.codeclimate.com/v1/badges/a5f4a4745352d6e2520c/maintainability)](https://codeclimate.com/github/mvanderkamp/westures-core/maintainability)
+[![npm](https://img.shields.io/npm/v/westures-core.svg)](https://www.npmjs.com/package/westures-core)
+[![License](https://img.shields.io/npm/l/westures-core.svg)](https://github.com/mvanderkamp/westures-core/blob/main/LICENSE)
 
 Westures is an n-pointer gesture detection library for JavaScript. Gestures can
 continue as input points are added and removed, with each active input point
