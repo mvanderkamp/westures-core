@@ -249,6 +249,26 @@ describe('Region', () => {
         region.cancel(new CustomEvent('blur'));
       });
 
+      test('Called hooks receive refreshed state fields', () => {
+        region.state.updateAllInputs(touchstart);
+        region.updateActiveGestures(touchstart, true);
+
+        let receivedState = null;
+        gesture.cancel = jest.fn(state => {
+          receivedState = state;
+          expect(state.inputs).toHaveLength(1);
+          expect(state.inputs[0].phase).toBe(CANCEL);
+          expect(state.active).toHaveLength(0);
+          expect(state.activePoints).toHaveLength(0);
+          expect(state.centroid).toBeNull();
+        });
+
+        const event = new CustomEvent('blur');
+        region.cancel(event);
+
+        expect(receivedState.event).toBe(event);
+      });
+
       test('Does not call preventDefault, if requested', () => {
         const oldPreventDefault = region.options.preventDefault;
         region.options.preventDefault = false;

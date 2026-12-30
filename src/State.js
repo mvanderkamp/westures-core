@@ -69,7 +69,7 @@ class State {
 
     /**
      * The array of currently active inputs, sourced from the current Input
-     * objects. "Active" is defined as not being in the 'end' phase.
+     * objects. "Active" is defined as not being in the 'end' or 'cancel' phase.
      *
      * @type {westures-core.Input[]}
      */
@@ -216,7 +216,8 @@ class State {
    */
   updateFields(event) {
     this.inputs = Array.from(this[symbols.inputs].values());
-    this.active = this.getInputsNotInPhase('end');
+    this.active = this.getInputsNotInPhase('end')
+      .filter(input => input.phase !== CANCEL);
     this.activePoints = this.active.map(i => i.current.point);
     this.centroid = Point2D.centroid(this.activePoints);
     this.event = event;
