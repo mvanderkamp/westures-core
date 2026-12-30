@@ -245,8 +245,10 @@ describe('Region', () => {
         region.state.updateAllInputs(touchstart);
         region.updateActiveGestures(touchstart, false);
 
-        gesture.cancel = buildExpectPhaseForStateInputs(CANCEL);
+        gesture.cancel = jest.fn(buildExpectPhaseForStateInputs(CANCEL));
         region.cancel(new CustomEvent('blur'));
+
+        expect(gesture.cancel).toHaveBeenCalledTimes(1);
       });
 
       test('Called hooks receive refreshed state fields', () => {
