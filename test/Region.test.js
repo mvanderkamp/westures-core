@@ -19,6 +19,7 @@ const {
   POINTER_EVENTS,
   CANCEL_EVENTS,
   KEYBOARD_EVENTS,
+  PHASE,
 } = require('../src/constants.js');
 
 let emptySet = null;
@@ -142,6 +143,12 @@ describe('Region', () => {
           .toHaveBeenCalledWith(event, expect.anything());
       });
     });
+
+    test('Maps every cancel event to the cancel phase', () => {
+      CANCEL_EVENTS.forEach(event => {
+        expect(PHASE[event]).toBe(CANCEL);
+      });
+    });
   });
 
   describe('prototype methods', () => {
@@ -239,15 +246,28 @@ describe('Region', () => {
         expect(gesture.cancel).toHaveBeenCalledTimes(1);
       });
 
-      test('Called hooks receive inputs whose phase is "cancel"', () => {
-        region.state.updateAllInputs(touchstart2);
-        region.updateActiveGestures(touchstart2, true);
-        region.state.updateAllInputs(touchstart);
-        region.updateActiveGestures(touchstart, false);
+      test.each(CANCEL_EVENTS)(
+        'Called hooks receive completed state for "%s"',
+        eventType => {
+          region.state.updateAllInputs(touchstart2);
+          region.updateActiveGestures(touchstart2, true);
+          region.state.updateAllInputs(touchstart);
+          region.updateActiveGestures(touchstart, false);
 
-        gesture.cancel = buildExpectPhaseForStateInputs(CANCEL);
-        region.cancel(new CustomEvent('blur'));
-      });
+          gesture.cancel = jest.fn(state => {
+            expect(state.inputs).toHaveLength(2);
+            expect(state.inputs).toEqual(expect.arrayContaining([
+              expect.objectContaining({ phase: CANCEL }),
+              expect.objectContaining({ phase: CANCEL }),
+            ]));
+            expect(state.active).toEqual([]);
+            expect(state.activePoints).toEqual([]);
+            expect(state.centroid).toBeNull();
+          });
+          region.cancel(new CustomEvent(eventType));
+          expect(gesture.cancel).toHaveBeenCalledTimes(1);
+        },
+      );
 
       test('Does not call preventDefault, if requested', () => {
         const oldPreventDefault = region.options.preventDefault;
