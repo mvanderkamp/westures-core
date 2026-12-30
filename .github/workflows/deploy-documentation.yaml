@@ -1,38 +1,65 @@
 ---
-name: Build and Deploy
+name: Deploy release documentation
 
 on:
-  push:
-    branches:
-      - deploy-docs
-
-  # This allows manual triggers. Select the branch you want to deploy as the
-  # branch to run the workflow from.
+  release:
+    types:
+      - published
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to deploy or roll back to
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: deploy-documentation
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    # Recommended if you intend to make multiple deployments in quick
-    # succession.
-    concurrency: ci-${{ github.ref }}
-
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+
     steps:
-      - name: 🛎️ Checkout
+      - name: Checkout release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # This example project is built using npm and outputs the result to the
-      # 'docs' folder.
-      - name: 🔧 Install and Build
-        run: |
-          npm ci
-          npm run docs
-
-      - name: 🚀 Deploy
-        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          # The folder the action should deploy.
-          folder: docs
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.release_tag }}
+
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - run: npm clean-install
+      - run: npm run docs
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
