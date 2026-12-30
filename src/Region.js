@@ -178,6 +178,7 @@ class Region {
     this.state.inputs.forEach(input => {
       input.update(event);
     });
+    this.state.updateFields(event);
     this.activeGestures.forEach(gesture => {
       gesture.evaluateHook(CANCEL, this.state);
     });

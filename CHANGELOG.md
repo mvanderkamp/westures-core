@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix cancel event phase handling and refresh cancel-hook state.
+
 ## 1.3.1
 
 - Add 'contextmenu' to CANCEL_EVENTS
