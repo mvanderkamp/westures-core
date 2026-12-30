@@ -61,12 +61,11 @@ Published documentation is generated with `npm run docs` and deployed from the
 generated `docs/` directory by the
 [documentation deployment workflow](./.github/workflows/deploy-documentation.yaml).
 
-To publish the current `deploy-docs` branch, push your changes to that branch.
-For a one-off deployment from another branch, run the **Build and Deploy**
-workflow manually in GitHub Actions and select the branch to deploy. The
-workflow installs dependencies, regenerates the documentation, and publishes
-the resulting `docs/` directory, so do not commit generated documentation just
-to deploy it.
+Publishing a GitHub release deploys documentation generated from that exact
+release tag. To deliberately restore documentation from an earlier release,
+run the **Deploy release documentation** workflow manually and provide that
+release tag. Do not deploy documentation from a branch, and do not commit
+generated documentation just to deploy it.
 
 ## Reporting Issues
 
