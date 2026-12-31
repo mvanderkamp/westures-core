@@ -109,6 +109,8 @@ The package also exports its constants and utility functions, including
 npm install westures-core
 ```
 
+Node.js consumers require Node.js 22 or newer.
+
 The package supports both CommonJS and ES Module imports:
 
 ```javascript
