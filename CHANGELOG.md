@@ -6,6 +6,7 @@
   run.
 - Listen for `lostpointercapture` and `visibilitychange` to cancel active
   gestures when pointer capture is lost or the document becomes hidden.
+- Provide CommonJS and ES Module package entry points.
 
 ## 1.3.1
 

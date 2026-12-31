@@ -276,4 +276,9 @@ export default [js.configs.recommended, {
         "yield-star-spacing": "error",
         yoda: ["error", "never"],
     },
+}, {
+    files: ["**/*.mjs"],
+    languageOptions: {
+        sourceType: "module",
+    },
 }];
