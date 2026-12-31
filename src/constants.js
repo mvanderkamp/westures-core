@@ -137,11 +137,13 @@ const PHASES = [START, MOVE, END, CANCEL];
  * @type {object}
  */
 const PHASE = {
-  blur:          CANCEL,
-  contextmenu:   CANCEL,
-  mouseleave:    CANCEL,
-  pointercancel: CANCEL,
-  touchcancel:   CANCEL,
+  blur:               CANCEL,
+  contextmenu:        CANCEL,
+  lostpointercapture: CANCEL,
+  mouseleave:         CANCEL,
+  pointercancel:      CANCEL,
+  touchcancel:        CANCEL,
+  visibilitychange:   CANCEL,
 
   mouseup:       END,
   pointerup:     END,
