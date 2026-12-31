@@ -166,7 +166,6 @@ class Region {
       'lostpointercapture',
       handleLostPointerCapture,
     );
-    document.addEventListener('lostpointercapture', handleLostPointerCapture);
 
     /*
      * A hidden document may not deliver the remaining input events. Treat
@@ -193,7 +192,7 @@ class Region {
    */
   handleLostPointerCapture(event) {
     if (
-      (event.target === this.element || event.target === document) &&
+      event.target === this.element &&
       this.state.active.some(input => input.identifier === event.pointerId)
     ) {
       this.cancel(event);
