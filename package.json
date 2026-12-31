@@ -23,6 +23,21 @@
   ],
   "source": "index.js",
   "main": "dist/index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./index.mjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "targets": {
+    "default": {
+      "source": "index.js",
+      "outputFormat": "commonjs"
+    }
+  },
   "directories": {
     "test": "test"
   },
@@ -41,7 +56,9 @@
     "prepare": "npm run build",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "test:debug": "node inspect $(npm bin)/jest --runInBand"
+    "test:debug": "node inspect $(npm bin)/jest --runInBand",
+    "test:package": "node -e \"const pkg = require('./dist/index.js'); if (!pkg.Gesture || !pkg.Region) process.exit(1)\"",
+    "typecheck": "tsc --project tsconfig.json"
   },
   "jest": {
     "modulePaths": [
@@ -75,6 +92,7 @@
     "jest-environment-jsdom": "^30.5.2",
     "jsdoc": "^4.0.5",
     "parcel": "^2.12.0",
+    "typescript": "7.1.2",
     "underscore": "^1.13.8"
   }
 }

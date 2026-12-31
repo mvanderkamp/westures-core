@@ -20,6 +20,8 @@ Run the same checks used by CI before opening a pull request:
 ```bash
 npm run build
 npm run lint
+npm run typecheck
+npm run test:package
 npm test
 npm run test:coverage
 ```
@@ -44,6 +46,10 @@ entry point. The `dist/` directory contains build output; regenerate it with
 Follow the existing JavaScript style. ESLint enforces the project conventions,
 including two-space indentation, single quotes, semicolons, and trailing commas
 in multiline constructs.
+
+The public TypeScript declarations are maintained in `index.d.ts`. Run
+`npm run typecheck` to validate the declarations against the TypeScript API
+fixture.
 
 ## Pull Requests
 
