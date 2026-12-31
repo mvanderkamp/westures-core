@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Fix cancel event phase handling and refresh cancel-hook state.
+- Ensure cancel events update input phases and state fields before cancel hooks
+  run.
+- Listen for `lostpointercapture` and `visibilitychange` to cancel active
+  gestures when pointer capture is lost or the document becomes hidden.
 
 ## 1.3.1
 

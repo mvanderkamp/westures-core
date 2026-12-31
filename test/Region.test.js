@@ -74,6 +74,7 @@ beforeAll(() => {
 beforeEach(() => {
   element.addEventListener = jest.fn();
   window.addEventListener = jest.fn();
+  document.addEventListener = jest.fn();
 });
 
 describe('Region', () => {
@@ -136,12 +137,34 @@ describe('Region', () => {
       });
     });
 
+    test(
+      'Attaches a lost pointer capture listener to the region element',
+      () => {
+        new Region(element);
+        expect(element.addEventListener)
+          .toHaveBeenCalledWith('lostpointercapture', expect.anything());
+      },
+    );
+
     test('Attaches "cancel" and keyboard event listeners to the window', () => {
       new Region(element);
       CANCEL_EVENTS.concat(KEYBOARD_EVENTS).forEach(event => {
         expect(window.addEventListener)
           .toHaveBeenCalledWith(event, expect.anything());
       });
+    });
+
+    test('Attaches a visibility listener to the document', () => {
+      new Region(element);
+      expect(document.addEventListener)
+        .toHaveBeenCalledWith('visibilitychange', expect.anything());
+    });
+
+    test('Does not attach lifecycle listeners in headless mode', () => {
+      new Region(null, { headless: true });
+      expect(element.addEventListener).not.toHaveBeenCalled();
+      expect(window.addEventListener).not.toHaveBeenCalled();
+      expect(document.addEventListener).not.toHaveBeenCalled();
     });
 
     test('Maps every cancel event to the cancel phase', () => {
@@ -281,6 +304,163 @@ describe('Region', () => {
 
         region.options.preventDefault = oldPreventDefault;
       });
+    });
+
+    describe('handleLostPointerCapture(event)', () => {
+      beforeEach(addGestures);
+
+      test('Cancels the active gestures', () => {
+        const pointerdown = new PointerEvent(
+          'pointerdown',
+          42,
+          43,
+          gesture_element,
+          0,
+        );
+        region.arbitrate(pointerdown);
+
+        gesture.cancel = jest.fn(state => {
+          expect(state.inputs).toEqual([
+            expect.objectContaining({ phase: CANCEL }),
+          ]);
+          expect(state.active).toEqual([]);
+        });
+        region.handleLostPointerCapture(new PointerEvent(
+          'lostpointercapture',
+          42,
+          43,
+          element,
+          0,
+        ));
+
+        expect(gesture.cancel).toHaveBeenCalledTimes(1);
+        expect(region.state.inputs).toHaveLength(0);
+      });
+
+      test('Ignores capture loss from another element or pointer', () => {
+        region.arbitrate(new PointerEvent(
+          'pointerdown',
+          42,
+          43,
+          gesture_element,
+          0,
+        ));
+
+        region.handleLostPointerCapture(new PointerEvent(
+          'lostpointercapture',
+          42,
+          43,
+          gesture_element,
+          1,
+        ));
+
+        expect(gesture.cancel).not.toHaveBeenCalled();
+        expect(region.state.inputs).toHaveLength(1);
+      });
+
+      test('Does not duplicate cleanup after pointerup', () => {
+        region.arbitrate(new PointerEvent(
+          'pointerdown',
+          42,
+          43,
+          gesture_element,
+          0,
+        ));
+        region.arbitrate(new PointerEvent(
+          'pointerup',
+          42,
+          43,
+          gesture_element,
+          0,
+        ));
+
+        region.handleLostPointerCapture(new PointerEvent(
+          'lostpointercapture',
+          42,
+          43,
+          element,
+          0,
+        ));
+
+        expect(gesture.end).toHaveBeenCalledTimes(1);
+        expect(gesture.cancel).not.toHaveBeenCalled();
+      });
+
+      test('Ignores capture loss for an ended pointer', () => {
+        region.arbitrate(new PointerEvent(
+          'pointerdown',
+          42,
+          43,
+          gesture_element,
+          0,
+        ));
+        region.arbitrate(new PointerEvent(
+          'pointerdown',
+          45,
+          41,
+          gesture_element,
+          1,
+        ));
+        region.arbitrate(new PointerEvent(
+          'pointerup',
+          45,
+          41,
+          gesture_element,
+          0,
+        ));
+
+        region.handleLostPointerCapture(new PointerEvent(
+          'lostpointercapture',
+          45,
+          41,
+          element,
+          0,
+        ));
+
+        expect(gesture.cancel).not.toHaveBeenCalled();
+        expect(region.state.active).toHaveLength(1);
+      });
+    });
+
+    describe('handleVisibilityChange(event)', () => {
+      beforeEach(addGestures);
+
+      test('Cancels the active gestures when the document is hidden', () => {
+        Object.defineProperty(document, 'visibilityState', {
+          configurable: true,
+          value:        'hidden',
+        });
+        region.state.updateAllInputs(touchstart);
+        region.updateActiveGestures(touchstart, true);
+
+        gesture.cancel = jest.fn(state => {
+          expect(state.inputs).toEqual([
+            expect.objectContaining({ phase: CANCEL }),
+          ]);
+          expect(state.active).toEqual([]);
+        });
+        region.handleVisibilityChange(new Event('visibilitychange'));
+
+        expect(gesture.cancel).toHaveBeenCalledTimes(1);
+        expect(region.state.inputs).toHaveLength(0);
+      });
+
+      test(
+        'Does not cancel the active gestures when the document is visible',
+        () => {
+          Object.defineProperty(document, 'visibilityState', {
+            configurable: true,
+            value:        'visible',
+          });
+          region.state.updateAllInputs(touchstart);
+          region.updateActiveGestures(touchstart, true);
+
+          region.handleVisibilityChange(new Event('visibilitychange'));
+
+          expect(gesture.cancel).not.toHaveBeenCalled();
+          expect(region.state.inputs).toHaveLength(1);
+        },
+      );
     });
 
     describe('setPotentialGestures()', () => {
