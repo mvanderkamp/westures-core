@@ -160,8 +160,6 @@ class Region {
      * lostpointercapture normally follows pointerup, but capture can also end
      * without one. Only the region's own active pointer capture should cancel
      * its gestures.
-     * https://mdn.io/lostpointercapture_event
-     * https://w3c.github.io/pointerevents/#implicit-release-of-pointer-capture
      */
     const handleLostPointerCapture = this.handleLostPointerCapture.bind(this);
     this.element.addEventListener(
@@ -172,7 +170,6 @@ class Region {
     /*
      * A hidden document may not deliver the remaining input events. Treat
      * visibilitychange to hidden as the end of the active interaction.
-     * https://mdn.io/visibilitychange_event
      */
     const handleVisibilityChange = this.handleVisibilityChange.bind(this);
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -186,6 +183,9 @@ class Region {
   /**
    * Handles pointer capture being lost while its pointer is still active.
    * Normal pointerup cleanup is expected to occur before lostpointercapture.
+   *
+   * https://mdn.io/lostpointercapture_event
+   * https://w3c.github.io/pointerevents/#implicit-release-of-pointer-capture
    *
    * @private
    * @param {Event} event - The event emitted from the region's element.
@@ -201,6 +201,8 @@ class Region {
 
   /**
    * Handles the document becoming hidden.
+   *
+   * https://mdn.io/visibilitychange_event
    *
    * @private
    * @param {Event} event - The event emitted from the document object.
