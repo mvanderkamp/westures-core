@@ -38,6 +38,8 @@ jobs:
       - run: npm clean-install --ignore-scripts
       - run: npm run build
       - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:package
       - run: npm test
 
   coverage:

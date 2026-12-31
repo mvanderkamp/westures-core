@@ -115,6 +115,15 @@ The package uses CommonJS:
 const wes = require('westures-core');
 ```
 
+TypeScript consumers receive declarations for the public API and can import the
+package normally:
+
+```typescript
+import { Region } from 'westures-core';
+
+const region = new Region(document.body);
+```
+
 `Region` requires a browser environment by default. For server-side or test
 use, create it in headless mode and provide events directly to
 `arbitrate(event)`, `cancel(event)`, and `handleKeyboardEvent(event)`. Events

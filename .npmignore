@@ -3,6 +3,7 @@ docs
 
 # test output
 test
+type-tests
 coverage
 
 # development files
