@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Fix cancel event phase handling and refresh cancel-hook state.
+- Cancel active gestures when pointer capture is lost or the document becomes
+  hidden.
 
 ## 1.3.1
 
