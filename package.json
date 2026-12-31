@@ -40,8 +40,13 @@
       "require": "./dist/index.js"
     },
     "./package.json": "./package.json",
-    "./dist/*": "./dist/*",
-    "./src/*": "./src/*"
+    "./index": "./index.js",
+    "./index.js": "./index.js",
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*.mjs": "./dist/*.mjs",
+    "./dist/*": "./dist/*.js",
+    "./src/*.js": "./src/*.js",
+    "./src/*": "./src/*.js"
   },
   "directories": {
     "test": "test"

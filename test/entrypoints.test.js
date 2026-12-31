@@ -30,3 +30,24 @@ test('exposes the same public API through CommonJS and ES Modules', () => {
   expect(commonjsExports).toContain('Region');
   expect(commonjsExports).toContain('PHASE');
 });
+
+test('preserves legacy CommonJS deep imports', () => {
+  const output = execFileSync(process.execPath, [
+    '-e',
+    `for (const path of [
+      'westures-core/index',
+      'westures-core/index.js',
+      'westures-core/dist/index',
+      'westures-core/dist/index.js',
+      'westures-core/src/Region',
+      'westures-core/src/Region.js',
+    ]) {
+      require(path);
+    }
+    console.log('ok')`,
+  ], {
+    cwd: packageRoot,
+  });
+
+  expect(output.toString()).toBe('ok\n');
+});
