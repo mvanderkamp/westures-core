@@ -143,6 +143,8 @@ describe('Region', () => {
         new Region(element);
         expect(element.addEventListener)
           .toHaveBeenCalledWith('lostpointercapture', expect.anything());
+        expect(document.addEventListener)
+          .toHaveBeenCalledWith('lostpointercapture', expect.anything());
       },
     );
 
@@ -356,6 +358,27 @@ describe('Region', () => {
 
         expect(gesture.cancel).not.toHaveBeenCalled();
         expect(region.state.inputs).toHaveLength(1);
+      });
+
+      test('Handles capture loss delivered to the document', () => {
+        region.arbitrate(new PointerEvent(
+          'pointerdown',
+          42,
+          43,
+          gesture_element,
+          0,
+        ));
+
+        region.handleLostPointerCapture(new PointerEvent(
+          'lostpointercapture',
+          42,
+          43,
+          document,
+          0,
+        ));
+
+        expect(gesture.cancel).toHaveBeenCalledTimes(1);
+        expect(region.state.inputs).toHaveLength(0);
       });
 
       test('Does not duplicate cleanup after pointerup', () => {
