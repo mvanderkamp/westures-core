@@ -18,9 +18,9 @@ Visit this page for an example of the system in action: [Westures Example](
 https://mvanderkamp.github.io/westures-example/).
 
 Westures has no runtime dependencies. It uses Pointer Events when available and
-otherwise listens to mouse and touch events. The package's CommonJS entry point
-is a bundled build; applications that target older browsers may need to
-transpile it as part of their own build pipeline.
+otherwise listens to mouse and touch events. The package provides both CommonJS
+and ES Module entry points as bundled builds; applications that target older
+browsers may need to transpile them as part of their own build pipeline.
 
 Westures is a fork of [ZingTouch](https://github.com/zingchart/zingtouch).
 
@@ -109,11 +109,19 @@ The package also exports its constants and utility functions, including
 npm install westures-core
 ```
 
-The package uses CommonJS:
+Node.js consumers require Node.js 22 or newer.
+
+The package supports both CommonJS and ES Module imports:
 
 ```javascript
 const wes = require('westures-core');
 ```
+
+```javascript
+import * as wes from 'westures-core';
+```
+
+Use one module format consistently within an application.
 
 `Region` requires a browser environment by default. For server-side or test
 use, create it in headless mode and provide events directly to

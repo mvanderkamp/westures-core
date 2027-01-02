@@ -23,6 +23,31 @@
   ],
   "source": "index.js",
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "targets": {
+    "main": {
+      "source": "index.js",
+      "outputFormat": "commonjs"
+    },
+    "module": {
+      "source": "index.mjs",
+      "outputFormat": "esmodule"
+    }
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./index": "./index.js",
+    "./index.js": "./index.js",
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*.mjs": "./dist/*.mjs",
+    "./dist/*": "./dist/*.js",
+    "./src/*.js": "./src/*.js",
+    "./src/*": "./src/*.js"
+  },
   "directories": {
     "test": "test"
   },
@@ -32,12 +57,15 @@
   },
   "homepage": "https://mvanderkamp.github.io/westures-core/index.html",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "parcel build",
     "build:debug": "parcel build --no-optimize",
     "docs": "jsdoc -c .jsdocrc.json",
-    "lint": "eslint src test index.js",
-    "lint:fix": "eslint --fix src test index.js",
+    "lint": "eslint src test index.js index.mjs",
+    "lint:fix": "eslint --fix src test index.js index.mjs",
     "prepare": "npm run build",
     "test": "jest",
     "test:coverage": "jest --coverage",
